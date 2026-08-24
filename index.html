@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#17211a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Paycheck">
+  <link rel="manifest" href="manifest.webmanifest">
+  <title>Paycheck Budget</title>
+  <style>
+    :root{
+      --bg:#f2f1ec;--card:#fff;--text:#171916;--muted:#71756e;--border:#dcded7;
+      --green:#264232;--green2:#5f7869;--gold:#9c855f;--gray:#73736e;--dark:#4d514d;
+      --safe-top:env(safe-area-inset-top);--safe-bottom:env(safe-area-inset-bottom);
+    }
+    @media (prefers-color-scheme:dark){
+      :root{--bg:#10120f;--card:#191c18;--text:#f3f4ef;--muted:#999e95;--border:#30342e;--green:#b7d4bd;--green2:#789584;--gold:#b29a72;--gray:#8b8a85;--dark:#676d68}
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",sans-serif}
+    .app{max-width:720px;margin:auto;padding:calc(18px + var(--safe-top)) 16px calc(28px + var(--safe-bottom))}
+    .eyebrow{font-size:11px;letter-spacing:.13em;text-transform:uppercase;font-weight:800;color:var(--muted)}
+    h1{margin:7px 0 18px;font-size:34px;letter-spacing:-.045em;line-height:1}
+    .paybox{background:var(--card);border:1px solid var(--border);border-radius:22px;padding:18px}
+    label{display:block;font-size:12px;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.08em}
+    .moneyline{display:flex;align-items:center;border-bottom:2px solid var(--text);margin-top:8px;padding-bottom:8px}
+    .dollar{font-size:24px;color:var(--muted);font-weight:700}
+    #paycheck{width:100%;border:0;background:transparent;color:var(--text);outline:0;font-size:36px;font-weight:850;letter-spacing:-.045em;padding:0 0 0 4px}
+    section{margin-top:26px}
+    .sectionhead{display:flex;justify-content:space-between;align-items:end;margin-bottom:12px}
+    h2{font-size:18px;margin:3px 0 0;letter-spacing:-.02em}
+    .pill{font-size:11px;font-weight:800;background:var(--card);border:1px solid var(--border);border-radius:999px;padding:6px 9px}
+    .buckets{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .bucket{position:relative;background:var(--card);border:1px solid var(--border);border-radius:18px;padding:15px;overflow:hidden}
+    .bucket:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c)}
+    .bucket:last-child{grid-column:1/-1}
+    .name{font-size:13px;font-weight:800}
+    .amt{font-size:25px;font-weight:900;letter-spacing:-.04em;margin-top:8px}
+    .pctrow{display:flex;align-items:center;gap:5px;margin-top:10px}
+    .pct,.stockpct{min-height:44px;border-radius:12px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:16px;font-weight:800;padding:8px 10px;outline:0}
+    .pct{width:72px}.stockpct{width:76px;text-align:center}
+    .warn{display:none;margin-top:10px;border-radius:12px;padding:10px 12px;background:#6b3d22;color:#fff;font-size:12px;font-weight:700}
+    .investcard{background:var(--green);color:#fff;border-radius:22px;padding:19px;margin-bottom:12px}
+    @media (prefers-color-scheme:dark){.investcard{color:#122018}}
+    .investtotal{font-size:42px;font-weight:900;letter-spacing:-.05em;margin-top:5px}
+    .investmeta{font-size:12px;opacity:.75;margin-top:3px}
+    .stocks{background:var(--card);border:1px solid var(--border);border-radius:22px;padding:2px 15px}
+    .stock{display:grid;grid-template-columns:minmax(0,1fr) 78px 96px;align-items:center;gap:8px;padding:14px 0;border-bottom:1px solid var(--border)}
+    .stock:last-child{border-bottom:0}
+    .ticker{font-weight:850;font-size:14px}.desc{font-size:11px;color:var(--muted);margin-top:2px}
+    .stockamt{text-align:right;font-weight:900;font-size:16px}
+    .actions{display:flex;gap:10px;margin-top:14px}
+    button{min-height:46px;border-radius:13px;border:1px solid var(--border);background:var(--card);color:var(--text);font-weight:800;padding:0 14px;font-size:14px}
+    button.primary{background:var(--green);color:white;border-color:transparent;flex:1}
+    @media (prefers-color-scheme:dark){button.primary{color:#122018}}
+    .footer{margin-top:20px;color:var(--muted);font-size:11px;line-height:1.45;text-align:center}
+    @media(min-width:600px){.buckets{grid-template-columns:repeat(5,1fr)}.bucket:last-child{grid-column:auto}}
+  </style>
+</head>
+<body>
+<main class="app">
+  <div class="eyebrow">Paycheck allocator</div>
+  <h1>Give every dollar a job.</h1>
+
+  <div class="paybox">
+    <label for="paycheck">Take-home paycheck</label>
+    <div class="moneyline"><span class="dollar">$</span><input id="paycheck" type="number" inputmode="decimal" min="0" step="0.01" value="3000"></div>
+  </div>
+
+  <section>
+    <div class="sectionhead">
+      <div><div class="eyebrow">Step 01</div><h2>Budget</h2></div>
+      <div class="pill" id="mainStatus">100% allocated</div>
+    </div>
+    <div class="buckets">
+      <div class="bucket" style="--c:var(--gold)"><div class="name">Give</div><div class="amt" data-main-amount="give">$300</div><div class="pctrow"><input class="pct" data-main-pct="give" type="number" min="0" max="100" value="10"><span>%</span></div></div>
+      <div class="bucket" style="--c:var(--green2)"><div class="name">Build</div><div class="amt" data-main-amount="build">$600</div><div class="pctrow"><input class="pct" data-main-pct="build" type="number" min="0" max="100" value="20"><span>%</span></div></div>
+      <div class="bucket" style="--c:var(--green)"><div class="name">Invest</div><div class="amt" data-main-amount="invest">$750</div><div class="pctrow"><input class="pct" data-main-pct="invest" type="number" min="0" max="100" value="25"><span>%</span></div></div>
+      <div class="bucket" style="--c:var(--gray)"><div class="name">Personal</div><div class="amt" data-main-amount="personal">$300</div><div class="pctrow"><input class="pct" data-main-pct="personal" type="number" min="0" max="100" value="10"><span>%</span></div></div>
+      <div class="bucket" style="--c:var(--dark)"><div class="name">Expense</div><div class="amt" data-main-amount="expense">$1,050</div><div class="pctrow"><input class="pct" data-main-pct="expense" type="number" min="0" max="100" value="35"><span>%</span></div></div>
+    </div>
+    <div class="warn" id="mainWarn"></div>
+  </section>
+
+  <section>
+    <div class="sectionhead">
+      <div><div class="eyebrow">Step 02</div><h2>Invest</h2></div>
+      <div class="pill" id="stockStatus">100% assigned</div>
+    </div>
+    <div class="investcard">
+      <div class="eyebrow" style="color:inherit;opacity:.7">Available to invest</div>
+      <div class="investtotal" id="investTotal">$750</div>
+      <div class="investmeta"><span id="investPctText">25%</span> of this paycheck</div>
+    </div>
+
+    <div class="stocks">
+      <div class="stock"><div><div class="ticker">VOO</div><div class="desc">S&amp;P 500</div></div><input class="stockpct" data-stock="VOO" type="number" min="0" max="100" value="40"><div class="stockamt" data-stock-amount="VOO">$300</div></div>
+      <div class="stock"><div><div class="ticker">SCHD</div><div class="desc">Dividend equity</div></div><input class="stockpct" data-stock="SCHD" type="number" min="0" max="100" value="20"><div class="stockamt" data-stock-amount="SCHD">$150</div></div>
+      <div class="stock"><div><div class="ticker">VXUS</div><div class="desc">International</div></div><input class="stockpct" data-stock="VXUS" type="number" min="0" max="100" value="20"><div class="stockamt" data-stock-amount="VXUS">$150</div></div>
+      <div class="stock"><div><div class="ticker">VNQ</div><div class="desc">Real estate</div></div><input class="stockpct" data-stock="VNQ" type="number" min="0" max="100" value="10"><div class="stockamt" data-stock-amount="VNQ">$75</div></div>
+      <div class="stock"><div><div class="ticker">Stocks</div><div class="desc">Individual picks</div></div><input class="stockpct" data-stock="STOCKS" type="number" min="0" max="100" value="10"><div class="stockamt" data-stock-amount="STOCKS">$75</div></div>
+    </div>
+    <div class="warn" id="stockWarn"></div>
+    <div class="actions"><button class="primary" id="saveBtn" type="button">Save percentages</button><button id="resetBtn" type="button">Reset</button></div>
+  </section>
+  <div class="footer">All calculations happen on your device. This tool does not place trades.</div>
+</main>
+<script>
+(() => {
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const mainInputs = $$('[data-main-pct]'), stockInputs = $$('[data-stock]');
+  const fmt = n => new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:2}).format(Number.isFinite(n)?n:0);
+  const clamp = v => Math.max(0, Math.min(100, Number.isFinite(v) ? v : 0));
+  const defaults = {
+    main:{give:10,build:20,invest:25,personal:10,expense:35},
+    stocks:{VOO:40,SCHD:20,VXUS:20,VNQ:10,STOCKS:10}
+  };
+  function readSaved(){
+    try{
+      const s=JSON.parse(localStorage.getItem('paycheck-budget')||'null');
+      if(!s)return;
+      mainInputs.forEach(i=>{if(s.main && s.main[i.dataset.mainPct] != null)i.value=s.main[i.dataset.mainPct]});
+      stockInputs.forEach(i=>{if(s.stocks && s.stocks[i.dataset.stock] != null)i.value=s.stocks[i.dataset.stock]});
+    }catch(e){}
+  }
+  function update(){
+    const pay=Math.max(0, Number($('#paycheck').value)||0);
+    let mainTotal=0, investPct=0;
+    mainInputs.forEach(i=>{
+      const pct=clamp(Number(i.value)); mainTotal+=pct;
+      const key=i.dataset.mainPct; if(key==='invest') investPct=pct;
+      $('[data-main-amount="'+key+'"]').textContent=fmt(pay*pct/100);
+    });
+    $('#mainStatus').textContent=mainTotal+'% allocated';
+    const mw=$('#mainWarn');
+    if(mainTotal!==100){mw.style.display='block';mw.textContent=mainTotal<100?(100-mainTotal)+'% is unassigned.':(mainTotal-100)+'% is over-allocated.'}
+    else mw.style.display='none';
+
+    const invest=pay*investPct/100;
+    $('#investTotal').textContent=fmt(invest); $('#investPctText').textContent=investPct+'%';
+    let stockTotal=0;
+    stockInputs.forEach(i=>{
+      const pct=clamp(Number(i.value)); stockTotal+=pct;
+      $('[data-stock-amount="'+i.dataset.stock+'"]').textContent=fmt(invest*pct/100);
+    });
+    $('#stockStatus').textContent=stockTotal+'% assigned';
+    const sw=$('#stockWarn');
+    if(stockTotal!==100){sw.style.display='block';sw.textContent=stockTotal<100?(100-stockTotal)+'% of Invest is unassigned.':(stockTotal-100)+'% of Invest is over-allocated.'}
+    else sw.style.display='none';
+  }
+  function save(){
+    const data={main:{},stocks:{}};
+    mainInputs.forEach(i=>data.main[i.dataset.mainPct]=clamp(Number(i.value)));
+    stockInputs.forEach(i=>data.stocks[i.dataset.stock]=clamp(Number(i.value)));
+    localStorage.setItem('paycheck-budget',JSON.stringify(data));
+    const b=$('#saveBtn'); const old=b.textContent; b.textContent='Saved ✓'; setTimeout(()=>b.textContent=old,1200);
+  }
+  function reset(){
+    mainInputs.forEach(i=>i.value=defaults.main[i.dataset.mainPct]);
+    stockInputs.forEach(i=>i.value=defaults.stocks[i.dataset.stock]);
+    localStorage.removeItem('paycheck-budget'); update();
+  }
+  readSaved();
+  ['input','change'].forEach(ev=>[$('#paycheck'),...mainInputs,...stockInputs].forEach(i=>i.addEventListener(ev,update)));
+  $('#saveBtn').addEventListener('click',save);
+  $('#resetBtn').addEventListener('click',reset);
+  update();
+  if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+})();
+</script>
+</body>
+</html>

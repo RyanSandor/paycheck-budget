@@ -1,0 +1,9 @@
+{
+  "name": "Paycheck Budget",
+  "short_name": "Paycheck",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f2f1ec",
+  "theme_color": "#17211a",
+  "description": "A simple paycheck budgeting and investing allocator."
+}
